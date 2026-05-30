@@ -2,6 +2,8 @@ import streamlit as st
 import sqlite3
 import random
 from werkzeug.security import check_password_hash, generate_password_hash
+import pandas as pd
+import os
 
 # --- PAGE CONFIGURATION ---
 st.set_page_config(page_title="AI Learning Portal", page_icon="🚀", layout="wide")
@@ -23,7 +25,7 @@ def get_db():
     conn.row_factory = sqlite3.Row
     return conn
 
-# 🚀 OPTIMIZATION: Cache resource lagaya hai taki yeh function app load hone par sirf ek baar chale
+# 🚀 OPTIMIZATION: Cache resource lagaya hai
 @st.cache_resource 
 def init_db():
     conn = get_db()
@@ -51,15 +53,33 @@ def init_db():
         )
     ''')
     
-    # 3. Cloud deployment safety: Agar table khali hai, ek default teacher bana do
+    # 3. Cloud deployment safety: Default teacher
     cursor.execute("SELECT COUNT(*) FROM users")
     if cursor.fetchone()[0] == 0:
-        default_password = generate_password_hash("admin123") # Default password
+        default_password = generate_password_hash("admin123")
         cursor.execute(
             "INSERT INTO users (username, password_hash, role) VALUES (?, ?, ?)",
             ("teacher_admin", default_password, "teacher")
         )
         print("Default teacher_admin account created!")
+    
+    # ==========================================
+    # 4. 🔴 NAYA CODE: Load CSV into Cloud Database
+    # ==========================================
+    try:
+        # Check karte hain ki student_data table pehle se hai ya nahi
+        cursor.execute("SELECT name FROM sqlite_master WHERE type='table' AND name='student_data'")
+        if cursor.fetchone() is None:
+            # Agar table nahi hai, toh CSV se data load kar lo
+            if os.path.exists('dataset/students.csv'):
+                df = pd.read_csv('dataset/students.csv')
+                # Data ko database mein push kar do
+                df.to_sql('student_data', conn, if_exists='replace', index=False)
+                print("✅ CSV data loaded into Cloud Database successfully!")
+            else:
+                print("⚠️ dataset/students.csv file not found!")
+    except Exception as e:
+        print(f"Error loading CSV to DB: {e}")
         
     conn.commit()
     conn.close()
