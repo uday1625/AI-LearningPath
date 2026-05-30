@@ -1,0 +1,27 @@
+# 1. Virtual Environment (Already added by you)
+venv/
+env/
+
+# 2. Streamlit Secrets & Configs (Security)
+.streamlit/
+.env
+
+# 3. Databases (Privacy)
+# Ye ensure karega ki koi bhi .db file galti se push na ho jaye
+*.db
+*.sqlite3
+ai_portal.db
+dataset/learning_path.db
+
+# 4. Python Cache Files (Repo clean rakhne ke liye)
+# Python code run karte waqt ye files khud banata hai, inka repo mein koi kaam nahi
+__pycache__/
+*.py[cod]
+*$py.class
+
+# 5. OS Generated Files
+# Agar tum ya koi aur developer Mac use karta hai, toh ye file khud ban jati hai
+.DS_Store
+
+# 6. Logs
+*.log
